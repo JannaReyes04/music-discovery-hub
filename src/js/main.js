@@ -101,7 +101,17 @@ function createMusicCard(song) {
     });
 
     card.append(collectionButton);
+    const similarButton = document.createElement('button');
 
+    similarButton.type = 'button';
+    similarButton.className = 'similar-button';
+    similarButton.textContent = 'Find Similar Music';
+
+    similarButton.addEventListener('click', () => {
+        loadSimilarMusic(song);
+    });
+
+    card.append(similarButton);
     if (song.trackViewUrl) {
         const link = document.createElement('a');
         link.href = song.trackViewUrl;
@@ -451,3 +461,44 @@ document.querySelector('#create-collection')
     });
 
 renderCollections();
+
+async function loadSimilarMusic(song) {
+    results.replaceChildren();
+
+    resultsTitle.textContent =
+        `Music similar to "${song.trackName}"`;
+
+    status.textContent = 'Finding similar music...';
+
+    resultsTitle.scrollIntoView({
+        behavior: 'smooth'
+    });
+
+    try {
+        const query =
+            song.primaryGenreName || song.artistName;
+
+        const songs = await searchMusic(query);
+
+        const similarSongs = songs.filter(item =>
+            item.trackId !== song.trackId &&
+            item.primaryGenreName === song.primaryGenreName
+        );
+
+        if (similarSongs.length === 0) {
+            status.textContent = 'No similar songs found.';
+            return;
+        }
+
+        similarSongs.forEach(item => {
+            results.append(createMusicCard(item));
+        });
+
+        status.textContent =
+            `${similarSongs.length} similar songs found.`;
+
+    } catch {
+        status.textContent =
+            'Unable to load similar music. Please try again.';
+    }
+}

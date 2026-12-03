@@ -524,3 +524,29 @@ footer {
         transform: none;
     }
 }
+
+.similar-button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border: 1px solid #8b5cf6;
+    border-radius: 8px;
+    background: transparent;
+    color: #c4b5fd;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.similar-button:hover {
+    background: linear-gradient(135deg,
+            #7c3aed,
+            #db2777);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.similar-button:focus-visible {
+    outline: 2px solid #ec4899;
+    outline-offset: 3px;
+}

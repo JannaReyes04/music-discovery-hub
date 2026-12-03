@@ -156,6 +156,47 @@ document.querySelectorAll('[data-mood]').forEach((button) => {
     });
 });
 
+// Genre Discovery
+
+const genreQueries = {
+    Pop: 'pop music',
+    Rock: 'rock music',
+    Jazz: 'jazz music',
+    Classical: 'classical music',
+    'R&B': 'rhythm and blues',
+    OPM: 'original pilipino music',
+    'Hip-Hop': 'hip hop rap',
+    Electronic: 'electronic dance music',
+    Country: 'country music'
+};
+
+const genreButtons = document.querySelectorAll('[data-genre]');
+
+function clearGenreSelection() {
+    genreButtons.forEach(button => {
+        button.setAttribute('aria-pressed', 'false');
+    });
+}
+
+genreButtons.forEach(button => {
+    button.setAttribute('aria-pressed', 'false');
+
+    button.addEventListener('click', () => {
+        const genre = button.dataset.genre;
+
+        clearGenreSelection();
+        button.setAttribute('aria-pressed', 'true');
+
+        loadMusic(genreQueries[genre], `${genre} Music`);
+    });
+});
+
+searchForm.addEventListener('submit', clearGenreSelection);
+
+document.querySelectorAll('[data-mood]').forEach(button => {
+    button.addEventListener('click', clearGenreSelection);
+});
+
 // Load an initial selection of music.
 loadMusic('popular pop', 'Discover Music');
 

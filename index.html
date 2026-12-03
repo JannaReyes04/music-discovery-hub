@@ -61,9 +61,22 @@
 
         <section class="section" id="library">
             <h2>My Library</h2>
+
+            <h3>Favorites</h3>
             <div id="favorites" class="music-grid">
                 <p>Your favorite songs will appear here.</p>
             </div>
+
+            <div class="collections-header">
+                <h3>My Collections</h3>
+                <button id="create-collection" class="collection-button" type="button">
+                    + Create Collection
+                </button>
+            </div>
+
+            <p id="collection-status" role="status"></p>
+
+            <div id="collections"></div>
         </section>
     </main>
     <dialog id="song-dialog" aria-label="Song details">

@@ -1,4 +1,15 @@
 
+import {
+    getFavorites,
+    isFavorite,
+    toggleFavorite,
+    getCollections,
+    createCollection,
+    renameCollection,
+    deleteCollection,
+    addSongToCollection,
+    removeSongFromCollection
+} from './storage.js';
 import { showSongDetails } from './songDetails.js';
 import { searchMusic } from './musicApi.js';
 import { searchArtist, getArtistAlbums } from './artistApi.js';
@@ -46,6 +57,50 @@ function createMusicCard(song) {
     });
 
     card.append(detailsButton);
+    const favoriteButton = document.createElement('button');
+
+    favoriteButton.type = 'button';
+    favoriteButton.className = 'favorite-button';
+    favoriteButton.dataset.trackId = song.trackId;
+
+    favoriteButton.textContent = isFavorite(song.trackId)
+        ? '♥ Remove Favorite'
+        : '♡ Add to Favorites';
+
+    favoriteButton.setAttribute(
+        'aria-pressed',
+        String(isFavorite(song.trackId))
+    );
+
+    favoriteButton.addEventListener('click', () => {
+        const saved = toggleFavorite(song);
+
+        document.querySelectorAll('.favorite-button')
+            .forEach(button => {
+                if (button.dataset.trackId === String(song.trackId)) {
+                    button.textContent = saved
+                        ? '♥ Remove Favorite'
+                        : '♡ Add to Favorites';
+
+                    button.setAttribute('aria-pressed', String(saved));
+                }
+            });
+
+        renderFavorites();
+    });
+
+    card.append(favoriteButton);
+    const collectionButton = document.createElement('button');
+
+    collectionButton.type = 'button';
+    collectionButton.className = 'collection-button';
+    collectionButton.textContent = '+ Add to Collection';
+
+    collectionButton.addEventListener('click', () => {
+        selectCollection(song);
+    });
+
+    card.append(collectionButton);
 
     if (song.trackViewUrl) {
         const link = document.createElement('a');
@@ -191,3 +246,167 @@ async function loadArtist(name) {
             'Unable to load artist information or albums. Please try again.';
     }
 }
+
+function renderFavorites() {
+    const container = document.querySelector('#favorites');
+    const favorites = getFavorites();
+
+    container.replaceChildren();
+
+    if (favorites.length === 0) {
+        const message = document.createElement('p');
+        message.textContent = 'Your favorite songs will appear here.';
+        container.append(message);
+        return;
+    }
+
+    favorites.forEach(song => {
+        container.append(createMusicCard(song));
+    });
+}
+
+renderFavorites();
+
+const collectionStatus = document.querySelector('#collection-status');
+
+function selectCollection(song) {
+    const collections = getCollections();
+
+    if (collections.length === 0) {
+        const name = prompt('Enter a name for your new collection:');
+
+        if (!name || !name.trim()) return;
+
+        createCollection(name);
+
+        const updated = getCollections();
+        addSongToCollection(updated[updated.length - 1].id, song);
+
+        renderCollections();
+        collectionStatus.textContent = 'Collection created and song added.';
+        return;
+    }
+
+    const options = collections.map(
+        (collection, index) => `${index + 1}. ${collection.name}`
+    ).join('\n');
+
+    const choice = prompt(
+        `Choose a collection by number:\n\n${options}`
+    );
+
+    if (choice === null) return;
+
+    const index = Number(choice) - 1;
+
+    if (!Number.isInteger(index) || !collections[index]) {
+        alert('Please select a valid collection.');
+        return;
+    }
+
+    const added = addSongToCollection(collections[index].id, song);
+
+    renderCollections();
+
+    collectionStatus.textContent = added
+        ? 'Song added to collection.'
+        : 'This song is already in the collection.';
+
+    alert(collectionStatus.textContent);
+}
+
+function renderCollections() {
+    const container = document.querySelector('#collections');
+    const collections = getCollections();
+
+    container.replaceChildren();
+
+    if (collections.length === 0) {
+        const message = document.createElement('p');
+        message.textContent = 'Create your first music collection.';
+        container.append(message);
+        return;
+    }
+
+    collections.forEach(collection => {
+        const section = document.createElement('section');
+        section.className = 'collection-card';
+
+        const title = document.createElement('h3');
+        title.textContent = collection.name;
+
+        const count = document.createElement('p');
+        count.textContent = `${collection.songs.length} songs`;
+
+        const actions = document.createElement('div');
+        actions.className = 'collection-actions';
+
+        const renameButton = document.createElement('button');
+        renameButton.type = 'button';
+        renameButton.textContent = 'Rename';
+
+        renameButton.addEventListener('click', () => {
+            const name = prompt(
+                'Enter a new collection name:',
+                collection.name
+            );
+
+            if (name && name.trim()) {
+                renameCollection(collection.id, name);
+                renderCollections();
+            }
+        });
+
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.textContent = 'Delete';
+
+        deleteButton.addEventListener('click', () => {
+            if (confirm(`Delete "${collection.name}"?`)) {
+                deleteCollection(collection.id);
+                renderCollections();
+            }
+        });
+
+        actions.append(renameButton, deleteButton);
+
+        const songs = document.createElement('div');
+        songs.className = 'music-grid';
+
+        collection.songs.forEach(song => {
+            const card = createMusicCard(song);
+
+            const removeButton = document.createElement('button');
+            removeButton.type = 'button';
+            removeButton.className = 'collection-button';
+            removeButton.textContent = 'Remove from Collection';
+
+            removeButton.addEventListener('click', () => {
+                removeSongFromCollection(
+                    collection.id,
+                    song.trackId
+                );
+
+                renderCollections();
+            });
+
+            card.append(removeButton);
+            songs.append(card);
+        });
+
+        section.append(title, count, actions, songs);
+        container.append(section);
+    });
+}
+
+document.querySelector('#create-collection')
+    .addEventListener('click', () => {
+        const name = prompt('Enter your collection name:');
+
+        if (name && name.trim()) {
+            createCollection(name);
+            renderCollections();
+        }
+    });
+
+renderCollections();

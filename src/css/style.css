@@ -378,3 +378,98 @@ footer {
         padding: 20px;
     }
 }
+
+.favorite-button {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ec4899;
+    border-radius: 8px;
+    background: transparent;
+    color: #ec4899;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.favorite-button:hover,
+.favorite-button[aria-pressed="true"] {
+    background: #ec4899;
+    color: #12121c;
+}
+
+/* Personal Collections */
+
+.collections-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2.5rem;
+}
+
+.collection-button {
+    padding: 0.75rem 1rem;
+    border: 1px solid #ec4899;
+    border-radius: 8px;
+    background: transparent;
+    color: #f472b6;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.collection-button:hover {
+    background: #ec4899;
+    color: #12121c;
+}
+
+.music-card .collection-button {
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+.collection-card {
+    background: #252535;
+    border: 1px solid #414155;
+    border-radius: 16px;
+    padding: 1.25rem;
+    margin-top: 1rem;
+}
+
+.collection-card>h3 {
+    color: #f472b6;
+    overflow-wrap: anywhere;
+}
+
+.collection-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.collection-actions button {
+    padding: 0.5rem 1rem;
+    border: 1px solid #ec4899;
+    border-radius: 6px;
+    background: transparent;
+    color: #f472b6;
+    cursor: pointer;
+}
+
+.collection-card .music-card {
+    background: #191925;
+}
+
+@media (max-width: 600px) {
+    .collections-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .collection-card {
+        padding: 0.75rem;
+    }
+}

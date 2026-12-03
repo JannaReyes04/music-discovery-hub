@@ -1,5 +1,6 @@
 
 import { searchMusic } from './musicApi.js';
+import { searchArtist, getArtistAlbums } from './artistApi.js';
 import moods from '../data/moods.json';
 
 const searchForm = document.querySelector('#search');
@@ -20,8 +21,14 @@ function createMusicCard(song) {
     const title = document.createElement('h3');
     title.textContent = song.trackName;
 
-    const artist = document.createElement('p');
+    const artist = document.createElement('button');
+    artist.className = 'artist-link';
+    artist.type = 'button';
     artist.textContent = song.artistName;
+
+    artist.addEventListener('click', () => {
+        loadArtist(song.artistName);
+    });
 
     const genre = document.createElement('p');
     genre.textContent = song.primaryGenreName || 'Unknown genre';
@@ -84,3 +91,91 @@ document.querySelectorAll('[data-mood]').forEach((button) => {
 
 // Load an initial selection of music.
 loadMusic('popular pop', 'Discover Music');
+
+
+let artistRequest = 0;
+
+async function loadArtist(name) {
+    const request = ++artistRequest;
+    const section = document.querySelector('#artist-explorer');
+    const artistStatus = document.querySelector('#artist-status');
+    const details = document.querySelector('#artist-details');
+    const albums = document.querySelector('#artist-albums');
+
+    section.hidden = false;
+    details.replaceChildren();
+    albums.replaceChildren();
+
+    artistStatus.textContent = `Searching for ${name}...`;
+
+    section.scrollIntoView({ behavior: 'smooth' });
+
+    try {
+        const artists = await searchArtist(name);
+
+        if (request !== artistRequest) return;
+
+        if (artists.length === 0) {
+            artistStatus.textContent = 'Artist not found.';
+            return;
+        }
+
+        const artist = artists.find(
+            item => item.name.toLowerCase() === name.toLowerCase()
+        ) || artists[0];
+
+        const information = [
+            ['Artist', artist.name],
+            ['Type', artist.type || 'Unknown'],
+            ['Country', artist.country || 'Unknown'],
+            ['Origin', artist.area?.name || 'Unknown'],
+            [
+                artist.type === 'Person' ? 'Birth date' : 'Founded',
+                artist['life-span']?.begin || 'Unknown'
+            ],
+            ['Description', artist.disambiguation || 'Not available']
+        ];
+
+        information.forEach(([label, value]) => {
+            const paragraph = document.createElement('p');
+            const heading = document.createElement('strong');
+
+            heading.textContent = `${label}: `;
+            paragraph.append(heading, value);
+            details.append(paragraph);
+        });
+
+        artistStatus.textContent = `Artist information for ${artist.name}. Loading albums...`;
+
+
+        if (request !== artistRequest) return;
+
+        const releases = await getArtistAlbums(artist.id);
+
+        if (request !== artistRequest) return;
+
+        releases.forEach(release => {
+            const card = document.createElement('article');
+            card.className = 'album-card';
+
+            const title = document.createElement('h4');
+            title.textContent = release.title;
+
+            const date = document.createElement('p');
+            date.textContent =
+                release['first-release-date'] || 'Unknown release date';
+
+            card.append(title, date);
+            albums.append(card);
+        });
+
+        artistStatus.textContent =
+            `${artist.name} — ${releases.length} albums found.`;
+
+    } catch {
+        if (request !== artistRequest) return;
+
+        artistStatus.textContent =
+            'Unable to load artist information or albums. Please try again.';
+    }
+}

@@ -216,3 +216,77 @@ footer {
         transform: none;
     }
 }
+
+
+/* Artist Explorer */
+
+.artist-link {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: #f472b6;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.artist-link:hover {
+    color: #c084fc;
+    text-decoration: underline;
+}
+
+.artist-link:focus-visible {
+    outline: 2px solid #f472b6;
+    outline-offset: 4px;
+}
+
+#artist-details {
+    background: #252535;
+    padding: 24px;
+    border-radius: 16px;
+    border-left: 4px solid #ec4899;
+    margin-bottom: 24px;
+}
+
+#artist-details p {
+    margin: 12px 0;
+}
+
+.album-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    gap: 16px;
+}
+
+.album-card {
+    background: #252535;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #39394d;
+    transition: transform 0.2s ease;
+}
+
+.album-card:hover {
+    transform: translateY(-4px);
+    border-color: #ec4899;
+}
+
+.album-card h4 {
+    margin: 0 0 10px;
+    color: #f472b6;
+}
+
+.album-card p {
+    color: #c4c4d4;
+    font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .album-card {
+        transition: none;
+    }
+}
+
+#artist-details:empty {
+    display: none;
+}

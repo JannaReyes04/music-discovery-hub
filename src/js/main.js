@@ -1,4 +1,5 @@
 
+import { showSongDetails } from './songDetails.js';
 import { searchMusic } from './musicApi.js';
 import { searchArtist, getArtistAlbums } from './artistApi.js';
 import moods from '../data/moods.json';
@@ -34,6 +35,17 @@ function createMusicCard(song) {
     genre.textContent = song.primaryGenreName || 'Unknown genre';
 
     card.append(image, title, artist, genre);
+    const detailsButton = document.createElement('button');
+
+    detailsButton.type = 'button';
+    detailsButton.className = 'details-button';
+    detailsButton.textContent = 'View Details';
+
+    detailsButton.addEventListener('click', () => {
+        showSongDetails(song);
+    });
+
+    card.append(detailsButton);
 
     if (song.trackViewUrl) {
         const link = document.createElement('a');
